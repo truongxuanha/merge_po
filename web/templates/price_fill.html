@@ -1,0 +1,427 @@
+{% extends "base.html" %}
+{% block title %}Điền giá - Bảng kê Best{% endblock %}
+{% block extra_css %}
+.page-title { margin-bottom: 6px; }
+.page-lead {
+  color: rgba(226, 232, 240, 0.82);
+  font-size: 0.92rem;
+  margin: 0 0 18px 0;
+}
+body .card {
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.card h2 {
+  font-size: 1.05rem;
+  margin: 0 0 8px 0;
+  color: #f0f9ff;
+}
+.card .desc {
+  margin: 0 0 14px 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(203, 213, 225, 0.85);
+}
+.zone-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+@media (max-width: 640px) {
+  .zone-row { grid-template-columns: 1fr; }
+}
+.drop-zone {
+  border: 2px dashed rgba(148, 163, 184, 0.45);
+  border-radius: 14px;
+  padding: 22px 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  background: rgba(255, 255, 255, 0.04);
+}
+.drop-zone:hover,
+.drop-zone.dragover {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(56, 189, 248, 0.1);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
+}
+.drop-zone.has-files { border-color: rgba(45, 212, 191, 0.5); }
+.drop-zone p { margin: 0; }
+.drop-zone p strong { color: #f0f9ff; font-size: 0.95rem; }
+.drop-zone .hint {
+  margin-top: 6px !important;
+  color: rgba(203, 213, 225, 0.75) !important;
+  font-size: 0.78rem !important;
+}
+input[type="file"] { display: none; }
+.file-one-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  min-height: 1.35em;
+}
+.file-one {
+  font-size: 0.85rem;
+  color: rgba(148, 163, 184, 0.95);
+  word-break: break-all;
+}
+.file-one:not(:empty) { color: #6ee7b7; font-weight: 500; }
+.btn-remove {
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 6px;
+}
+body .btn {
+  margin-top: 16px;
+  padding: 12px 28px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #0e7490 0%, #0369a1 50%, #1d4ed8 100%);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(14, 165, 233, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+}
+body .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(56, 189, 248, 0.45);
+  filter: brightness(1.06);
+}
+body .btn:disabled {
+  background: rgba(71, 85, 105, 0.5);
+  box-shadow: none;
+  color: rgba(226, 232, 240, 0.45);
+  cursor: not-allowed;
+}
+.status {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  min-height: 1.4em;
+  color: rgba(226, 232, 240, 0.85);
+}
+.status.ok { color: #6ee7b7; }
+.status.err { color: #fca5a5; }
+.download-link { margin-top: 12px; font-size: 0.95rem; }
+.download-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #a7f3d0 !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+.download-link a:hover { background: rgba(16, 185, 129, 0.35); }
+.info-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  color: rgba(226, 232, 240, 0.85);
+  max-height: 180px;
+  overflow-y: auto;
+}
+.info-box .label { font-weight: 600; margin-bottom: 6px; }
+.info-box.warn .label { color: #fca5a5; }
+.info-box.miss .label { color: #fde68a; }
+.info-box code {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin: 1px 4px 1px 0;
+  display: inline-block;
+}
+.stats-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.stat-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.stat-card .v {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #f0f9ff;
+}
+.stat-card .k {
+  font-size: 0.72rem;
+  color: rgba(203, 213, 225, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+.stat-card.warn .v { color: #fca5a5; }
+.stat-card.ok .v { color: #6ee7b7; }
+{% endblock %}
+{% block nav_tabs %}
+<a href="{{ url_for('merge_po.index') }}" class="{{ 'active' if request.endpoint == 'merge_po.index' else '' }}"{% if request.endpoint == 'merge_po.index' %} aria-current="page"{% endif %}>Merge PO</a>
+<a href="{{ url_for('other.index') }}" class="{{ 'active' if request.endpoint == 'other.index' else '' }}"{% if request.endpoint == 'other.index' %} aria-current="page"{% endif %}>V Look Up File</a>
+<a href="{{ url_for('price_fill.index') }}" class="{{ 'active' if request.endpoint == 'price_fill.index' else '' }}"{% if request.endpoint == 'price_fill.index' %} aria-current="page"{% endif %}>Điền giá</a>
+{% endblock %}
+{% block content %}
+<h1 class="page-title">Điền giá MUA / BÁN từ Bảng kê</h1>
+<p class="page-lead">
+  Tra cứu theo Mã vật tư trên 3 sheet
+  <strong>HACOM</strong>, <strong>FDI</strong>, <strong>DONG VANG</strong>
+  của file Bảng kê. Giá lấy theo dòng có
+  <strong>Ngày giao hàng gần nhất</strong>; nếu giá ngày mới thấp hơn giá ngày cũ
+  thì ô được <strong style="color:#fca5a5">tô đỏ</strong>.
+</p>
+
+<div class="card">
+  <h2>Điền Tên hoá đơn (H), Hoá đơn đầu vào (I), Đơn giá mua (J), Đơn Giá (K)</h2>
+  <p class="desc">
+    Tải lên 2 file: <strong>Bảng kê</strong> (chứa 3 sheet HACOM / FDI / DONG VANG)
+    và <strong>file Output</strong> (Sheet1 có cột F = Mã vật tư).
+    Hệ thống sẽ điền 4 cột H, I, J, K của file Output và tải xuống file kết quả.
+    Giá MUA/BÁN lấy đúng từ dòng mới nhất; Tên hoá đơn và Hoá đơn đầu vào
+    lấy giá trị không rỗng mới nhất (fallback sang dòng cũ hơn nếu mới nhất bỏ trống).
+  </p>
+
+  <div class="zone-row">
+    <div class="drop-zone" id="pfBkDrop">
+      <p><strong>① File Bảng kê (.xlsx)</strong></p>
+      <p class="hint">HACOM + FDI + DONG VANG. Kéo thả hoặc bấm chọn.</p>
+      <input type="file" id="pfBkFile" accept=".xlsx" />
+      <div class="file-one-wrap">
+        <span class="file-one" id="pfBkName"></span>
+        <button type="button" class="btn-remove" id="pfBkRemove" style="display: none">Xóa</button>
+      </div>
+    </div>
+    <div class="drop-zone" id="pfOutDrop">
+      <p><strong>② File Output cần điền giá (.xlsx)</strong></p>
+      <p class="hint">Sheet1, cột F = Mã vật tư. Kéo thả hoặc bấm chọn.</p>
+      <input type="file" id="pfOutFile" accept=".xlsx,.xlsm" />
+      <div class="file-one-wrap">
+        <span class="file-one" id="pfOutName"></span>
+        <button type="button" class="btn-remove" id="pfOutRemove" style="display: none">Xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" id="pfRun" disabled>Chạy điền giá</button>
+  <div class="status" id="pfStatus"></div>
+  <div class="stats-grid" id="pfStats" style="display: none"></div>
+  <div class="download-link" id="pfDownload" style="display: none"></div>
+  <div class="info-box warn" id="pfWarn" style="display: none"></div>
+  <div class="info-box miss" id="pfMissing" style="display: none"></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  (function () {
+    const bk = {
+      drop: document.getElementById("pfBkDrop"),
+      file: document.getElementById("pfBkFile"),
+      name: document.getElementById("pfBkName"),
+      remove: document.getElementById("pfBkRemove"),
+      selected: null,
+    };
+    const out = {
+      drop: document.getElementById("pfOutDrop"),
+      file: document.getElementById("pfOutFile"),
+      name: document.getElementById("pfOutName"),
+      remove: document.getElementById("pfOutRemove"),
+      selected: null,
+    };
+    const run = document.getElementById("pfRun");
+    const status = document.getElementById("pfStatus");
+    const statsEl = document.getElementById("pfStats");
+    const dl = document.getElementById("pfDownload");
+    const warnBox = document.getElementById("pfWarn");
+    const missBox = document.getElementById("pfMissing");
+
+    function refresh() {
+      bk.name.textContent = bk.selected ? bk.selected.name : "";
+      out.name.textContent = out.selected ? out.selected.name : "";
+      bk.remove.style.display = bk.selected ? "inline-block" : "none";
+      out.remove.style.display = out.selected ? "inline-block" : "none";
+      bk.drop.classList.toggle("has-files", !!bk.selected);
+      out.drop.classList.toggle("has-files", !!out.selected);
+      run.disabled = !(bk.selected && out.selected);
+    }
+
+    function wireDrop(zone, allowExts) {
+      zone.drop.addEventListener("click", function (e) {
+        if (e.target.closest(".btn-remove")) return;
+        zone.file.click();
+      });
+      zone.drop.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        zone.drop.classList.add("dragover");
+      });
+      zone.drop.addEventListener("dragleave", function () {
+        zone.drop.classList.remove("dragover");
+      });
+      zone.drop.addEventListener("drop", function (e) {
+        e.preventDefault();
+        zone.drop.classList.remove("dragover");
+        const f = e.dataTransfer.files[0];
+        if (!f) return;
+        const name = f.name.toLowerCase();
+        if (!allowExts.some((ext) => name.endsWith(ext))) return;
+        zone.selected = f;
+        refresh();
+      });
+      zone.file.addEventListener("change", function () {
+        if (zone.file.files[0]) {
+          zone.selected = zone.file.files[0];
+          refresh();
+        }
+        zone.file.value = "";
+      });
+      zone.remove.addEventListener("click", function (e) {
+        e.stopPropagation();
+        zone.selected = null;
+        refresh();
+      });
+    }
+    wireDrop(bk, [".xlsx"]);
+    wireDrop(out, [".xlsx", ".xlsm"]);
+
+    function renderStats(s) {
+      if (!s) {
+        statsEl.style.display = "none";
+        return;
+      }
+      const items = [
+        { k: "Tổng dòng", v: s.total },
+        { k: "Đã điền", v: s.filled, cls: "ok" },
+        { k: "Không tra được", v: s.not_found, cls: s.not_found ? "warn" : "" },
+        { k: "Cảnh báo MUA", v: s.warn_mua, cls: s.warn_mua ? "warn" : "" },
+        { k: "Cảnh báo BÁN", v: s.warn_ban, cls: s.warn_ban ? "warn" : "" },
+        { k: "Mã đã index", v: s.indexed_codes },
+      ];
+      statsEl.style.display = "grid";
+      statsEl.innerHTML = items
+        .map(
+          (i) =>
+            '<div class="stat-card ' +
+            (i.cls || "") +
+            '"><div class="v">' +
+            i.v +
+            '</div><div class="k">' +
+            i.k +
+            "</div></div>"
+        )
+        .join("");
+    }
+
+    function renderListBox(box, label, items, total) {
+      if (!items || !items.length) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      const more =
+        total > items.length ? " (hiển thị " + items.length + "/" + total + ")" : "";
+      box.innerHTML =
+        '<div class="label">' +
+        label +
+        more +
+        ":</div>" +
+        items.map((m) => "<code>" + m + "</code>").join(" ");
+    }
+
+    run.addEventListener("click", async function () {
+      if (!bk.selected || !out.selected) return;
+      const limit = 4.5 * 1024 * 1024;
+      const big = [bk.selected, out.selected].find((f) => f.size > limit);
+      if (big) {
+        status.textContent =
+          "File " +
+          big.name +
+          " (" +
+          (big.size / 1024 / 1024).toFixed(2) +
+          " MB) vượt giới hạn 4.5 MB của Vercel. Chạy local hoặc đổi host.";
+        status.className = "status err";
+        return;
+      }
+      const form = new FormData();
+      form.append("bang_ke", bk.selected);
+      form.append("output", out.selected);
+      run.disabled = true;
+      status.textContent = "Đang xử lý...";
+      status.className = "status";
+      dl.style.display = "none";
+      warnBox.style.display = "none";
+      missBox.style.display = "none";
+      statsEl.style.display = "none";
+      try {
+        const r = await fetch('{{ url_for("price_fill.price_fill") }}', {
+          method: "POST",
+          body: form,
+        });
+        const ct = r.headers.get("content-type") || "";
+        let data;
+        if (ct.includes("application/json")) {
+          data = await r.json();
+        } else {
+          const text = await r.text();
+          if (r.status === 413) {
+            throw new Error("File quá lớn so với giới hạn 4.5 MB của Vercel.");
+          }
+          throw new Error("Máy chủ trả lỗi " + r.status + ": " + text.slice(0, 200));
+        }
+        if (!r.ok) {
+          status.textContent = data.error || "Lỗi từ máy chủ";
+          status.className = "status err";
+          return;
+        }
+        status.textContent = data.message || "Xong.";
+        status.className = "status ok";
+        renderStats(data.stats);
+        if (data.download_url) {
+          dl.style.display = "block";
+          dl.innerHTML =
+            '<a href="' + data.download_url + '" download>⬇ Tải file kết quả</a>';
+        }
+        renderListBox(
+          warnBox,
+          "Mã có giá MUA / BÁN giảm so với ngày cũ",
+          data.warn_codes,
+          data.warn_codes_total
+        );
+        renderListBox(
+          missBox,
+          "Mã vật tư không tìm được trong Bảng kê",
+          data.missing_ma,
+          data.missing_ma_total
+        );
+      } catch (e) {
+        status.textContent = "Lỗi: " + e.message;
+        status.className = "status err";
+      } finally {
+        run.disabled = !(bk.selected && out.selected);
+      }
+    });
+
+    refresh();
+  })();
+</script>
+{% endblock %}
