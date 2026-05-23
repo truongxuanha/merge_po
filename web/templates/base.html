@@ -548,6 +548,7 @@
           <a href="{{ url_for('merge_po.index') }}" class="{{ 'active' if request.endpoint == 'merge_po.index' else '' }}"{% if request.endpoint == 'merge_po.index' %} aria-current="page"{% endif %}>Merge PO</a>
           <a href="{{ url_for('other.index') }}" class="{{ 'active' if request.endpoint == 'other.index' else '' }}"{% if request.endpoint == 'other.index' %} aria-current="page"{% endif %}>V Look Up File</a>
           <a href="{{ url_for('price_fill.index') }}" class="{{ 'active' if request.endpoint == 'price_fill.index' else '' }}"{% if request.endpoint == 'price_fill.index' %} aria-current="page"{% endif %}>Điền giá</a>
+          <a href="{{ url_for('auto_post.index') }}" class="{{ 'active' if request.endpoint == 'auto_post.index' else '' }}"{% if request.endpoint == 'auto_post.index' %} aria-current="page"{% endif %}>Auto Post</a>
           {% endblock %}
         </nav>
       </div>

@@ -1,0 +1,470 @@
+{% extends "base.html" %}
+{% block title %}Auto Post - Bảng kê Best{% endblock %}
+
+{% block extra_css %}
+.page-title { margin-bottom: 6px; }
+.page-lead { color: rgba(226, 232, 240, 0.82); font-size: 0.92rem; margin: 0 0 18px 0; }
+
+body .card {
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.card h2 { font-size: 1.05rem; margin: 0 0 12px 0; color: #f0f9ff; }
+.card .desc { margin: 0 0 14px 0; font-size: 0.86rem; line-height: 1.55; color: rgba(203, 213, 225, 0.85); }
+.card .desc code { background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 4px; color: #93c5fd; }
+
+.form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.form-row label {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: rgba(226, 232, 240, 0.9);
+}
+.form-row .hint {
+  font-size: 0.76rem;
+  color: rgba(148, 163, 184, 0.85);
+}
+.form-row input[type="password"],
+.form-row input[type="text"] {
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  color: #f0f9ff;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+.form-row input:focus { outline: 2px solid rgba(56, 189, 248, 0.4); border-color: rgba(56, 189, 248, 0.6); }
+.input-wrap { position: relative; }
+.btn-eye {
+  position: absolute; right: 8px; top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  color: rgba(148, 163, 184, 0.9);
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 4px 8px;
+}
+.btn-eye:hover { color: #f0f9ff; }
+
+.drop-zone {
+  border: 2px dashed rgba(148, 163, 184, 0.45);
+  border-radius: 14px;
+  padding: 22px 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  background: rgba(255, 255, 255, 0.04);
+}
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(56, 189, 248, 0.1);
+}
+.drop-zone.has-files { border-color: rgba(45, 212, 191, 0.5); }
+.drop-zone p { margin: 0; }
+.drop-zone p strong { color: #f0f9ff; font-size: 0.95rem; }
+.drop-zone .hint { margin-top: 6px; color: rgba(203, 213, 225, 0.75); font-size: 0.78rem; }
+input[type="file"] { display: none; }
+.file-one-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; min-height: 1.35em; }
+.file-one { font-size: 0.85rem; color: rgba(148, 163, 184, 0.95); word-break: break-all; }
+.file-one:not(:empty) { color: #6ee7b7; font-weight: 500; }
+.btn-remove {
+  font-size: 0.72rem; padding: 4px 10px; cursor: pointer;
+  color: #fecaca; background: rgba(127, 29, 29, 0.35);
+  border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 6px;
+}
+
+body .btn {
+  margin-top: 12px;
+  padding: 11px 24px;
+  font-size: 0.93rem;
+  font-weight: 600;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #0e7490 0%, #0369a1 50%, #1d4ed8 100%);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(14, 165, 233, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+}
+body .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(56, 189, 248, 0.45); filter: brightness(1.06); }
+body .btn:disabled { background: rgba(71, 85, 105, 0.5); box-shadow: none; color: rgba(226, 232, 240, 0.45); cursor: not-allowed; }
+
+.options-row {
+  display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  margin-top: 12px; font-size: 0.86rem; color: rgba(226, 232, 240, 0.85);
+}
+.options-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.options-row input[type="number"] {
+  width: 60px; padding: 4px 8px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 6px; color: #f0f9ff;
+}
+
+.status { margin-top: 14px; font-size: 0.9rem; min-height: 1.4em; color: rgba(226, 232, 240, 0.85); }
+.status.ok { color: #6ee7b7; }
+.status.err { color: #fca5a5; }
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(148, 163, 184, 0.3);
+  border-top-color: #38bdf8;
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+  vertical-align: middle; margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.download-link { margin-top: 14px; }
+.download-link a {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 22px; border-radius: 10px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #a7f3d0 !important; font-weight: 600;
+  text-decoration: none;
+}
+.download-link a:hover { background: rgba(16, 185, 129, 0.35); }
+
+.summary-pills {
+  display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;
+}
+.pill {
+  padding: 6px 14px; border-radius: 999px;
+  font-size: 0.84rem; font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+}
+.pill.ok { background: rgba(34, 197, 94, 0.2); color: #6ee7b7; }
+.pill.err { background: rgba(220, 38, 38, 0.2); color: #fca5a5; }
+.pill.total { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+.results-table {
+  width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.84rem;
+}
+.results-table th, .results-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left; vertical-align: top; word-break: break-word;
+}
+.results-table th {
+  background: rgba(15, 23, 42, 0.7);
+  color: rgba(203, 213, 225, 0.9);
+  font-weight: 600;
+}
+.results-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
+.results-table td a { color: #7dd3fc; text-decoration: none; }
+.results-table td a:hover { text-decoration: underline; }
+.badge-status {
+  display: inline-block; padding: 2px 10px;
+  border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+}
+.badge-status.success { background: rgba(34, 197, 94, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+.badge-status.failed  { background: rgba(220, 38, 38, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.4); }
+.err-msg { color: #fca5a5; font-size: 0.78rem; }
+
+.alert {
+  padding: 12px 14px; border-radius: 10px; margin-bottom: 14px;
+  font-size: 0.86rem; line-height: 1.5;
+}
+.alert.info { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; }
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Auto Post - Research SP & Tạo file import Sapo</h1>
+<p class="page-lead">
+  Bot crawl URL nguồn + search web → Gemini soạn nội dung (theo phong cách shop OKS)
+  → xuất file Excel format chuẩn Sapo. Bạn chỉ cần
+  <strong>tải xuống</strong> rồi <strong>Import</strong> vào admin Sapo.
+</p>
+
+<div class="card">
+  <h2>1. Gemini API Key</h2>
+  <p class="desc">
+    Lấy key miễn phí tại
+    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;">aistudio.google.com/apikey</a>.
+    Key <strong>chỉ dùng trong RAM</strong> 1 request, KHÔNG ghi disk, KHÔNG log. Model dùng:
+    <code>{{ env.gemini_model }}</code>.
+  </p>
+
+  <div id="httpsWarn" class="alert" style="display:none; background: rgba(220,38,38,0.18); border: 1px solid rgba(248,113,113,0.45); color:#fecaca;">
+    ⚠ <strong>Cảnh báo bảo mật:</strong> trang đang truy cập qua HTTP công khai
+    (không phải localhost). API key có thể bị nghe lén. <strong>Chỉ dùng qua HTTPS hoặc localhost.</strong>
+  </div>
+
+  <div class="form-row">
+    <label for="apiKey">API Key</label>
+    <div class="input-wrap">
+      <input type="password" id="apiKey" placeholder="AIza..." autocomplete="off"
+             spellcheck="false" autocapitalize="off" autocorrect="off" data-form-type="other" />
+      <button type="button" class="btn-eye" id="btnEye">Hiện</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:4px;">
+      <span class="hint" id="keyHint">Key bắt đầu bằng <code>AIza</code>, ~39 ký tự.</span>
+      <button type="button" class="btn-remove" id="btnForget" style="display:none">
+        🗑 Quên key đã lưu
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>2. Upload file Excel (Tên SP | URL nguồn)</h2>
+  <p class="desc">
+    Định dạng:
+    <strong>hàng 1 là tiêu đề</strong> (sẽ bỏ qua),
+    từ hàng 2 trở đi mỗi dòng có
+    <strong>Cột A = Tên sản phẩm</strong>,
+    <strong>Cột B = URL nguồn</strong> (bắt buộc, phải bắt đầu <code>http://</code> hoặc <code>https://</code>).
+    👉 <a href="/auto_post/sample" download style="color:#7dd3fc; font-weight:600;">⬇ Tải file mẫu</a>
+  </p>
+
+  <div style="background: rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.25); border-radius:10px; padding:10px 14px; margin:0 0 14px 0;">
+    <div style="font-size:0.78rem; color:rgba(148,163,184,0.85); margin-bottom:6px;">Cấu trúc file mẫu:</div>
+    <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+      <thead>
+        <tr style="color:rgba(203,213,225,0.95);">
+          <th style="text-align:left; padding:4px 8px; border-bottom:1px solid rgba(255,255,255,0.1); width:50%;">A — Tên sản phẩm</th>
+          <th style="text-align:left; padding:4px 8px; border-bottom:1px solid rgba(255,255,255,0.1);">B — URL nguồn</th>
+        </tr>
+      </thead>
+      <tbody style="color:rgba(226,232,240,0.78);">
+        <tr><td style="padding:4px 8px;">Động Cơ Servo Bosch Rexroth MSK060C (R911306052)</td><td style="padding:4px 8px;">https://oks.com.vn/dong-co-servo...</td></tr>
+        <tr><td style="padding:4px 8px;">Vòng bi cầu 6205 NSK (25x52x15)</td><td style="padding:4px 8px;">https://www.nskbearings.com/...</td></tr>
+        <tr><td style="padding:4px 8px;">Chất Matít ThreeBond TB1212 330ml</td><td style="padding:4px 8px;">https://oks.com.vn/chat-matit-tb1212...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="drop-zone" id="apDrop">
+    <p><strong>File .xlsx (Tên SP | URL)</strong></p>
+    <p class="hint">Kéo thả vào đây hoặc bấm để chọn</p>
+    <input type="file" id="apFile" accept=".xlsx" />
+    <div class="file-one-wrap">
+      <span class="file-one" id="apFileName"></span>
+      <button type="button" class="btn-remove" id="apRemove" style="display: none">Xóa</button>
+    </div>
+  </div>
+
+  <div class="options-row">
+    <label>
+      <input type="checkbox" id="apDoSearch" checked />
+      Search thêm nguồn phụ (DuckDuckGo)
+    </label>
+    <label>
+      Số nguồn phụ max:
+      <input type="number" id="apMaxExtra" value="2" min="0" max="5" />
+    </label>
+  </div>
+
+  <button class="btn" id="apRun" disabled>🚀 Chạy Auto Research</button>
+  <div class="status" id="apStatus"></div>
+
+  <div id="apSummary" class="summary-pills" style="display: none;"></div>
+  <div class="download-link" id="apDownload" style="display: none;"></div>
+  <div id="apResultsWrap" style="display: none;">
+    <table class="results-table" id="apResults">
+      <thead>
+        <tr>
+          <th style="width: 28px;">#</th>
+          <th>Tên SP</th>
+          <th>URL nguồn</th>
+          <th style="width: 90px;">Trạng thái</th>
+          <th>Tiêu đề AI sinh</th>
+          <th style="width: 60px;">Ảnh</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>3. Hướng dẫn import vào Sapo</h2>
+  <p class="desc">
+    Sau khi tải file <code>{{ env.gemini_model and 'Sapo_import_products.xlsx' }}</code>:
+  </p>
+  <ol style="color: rgba(203, 213, 225, 0.85); font-size: 0.86rem; line-height: 1.7; padding-left: 20px;">
+    <li>Vào admin Sapo: <strong>Sản phẩm → Danh sách sản phẩm → Nhập file</strong>.</li>
+    <li>Chọn loại file <strong>Excel mẫu của Sapo</strong>.</li>
+    <li>Upload file vừa tải xuống, bấm <strong>Tiến hành nhập</strong>.</li>
+    <li>Sapo sẽ tự tải ảnh từ URL, tạo sản phẩm theo các dòng trong file.</li>
+  </ol>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ===== HTTPS warning =====
+  (function () {
+    const loc = window.location;
+    const isLocal = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "::1";
+    if (loc.protocol !== "https:" && !isLocal) {
+      document.getElementById("httpsWarn").style.display = "block";
+    }
+  })();
+
+  // ===== API Key field =====
+  const apiKey = document.getElementById("apiKey");
+  const btnEye = document.getElementById("btnEye");
+  const btnForget = document.getElementById("btnForget");
+  const keyHint = document.getElementById("keyHint");
+  const KEY_RE = /^AIza[\w\-]{30,46}$/;
+
+  btnEye.addEventListener("click", () => {
+    if (apiKey.type === "password") { apiKey.type = "text"; btnEye.textContent = "Ẩn"; }
+    else { apiKey.type = "password"; btnEye.textContent = "Hiện"; }
+  });
+
+  // sessionStorage: chỉ tồn tại trong tab này, đóng tab là MẤT.
+  // Không dùng localStorage để tránh persist lâu dài trên máy share.
+  const savedKey = sessionStorage.getItem("gemini_api_key");
+  if (savedKey) { apiKey.value = savedKey; btnForget.style.display = "inline-block"; }
+
+  function validateKey() {
+    const v = apiKey.value.trim();
+    if (!v) {
+      keyHint.innerHTML = 'Key bắt đầu bằng <code>AIza</code>, ~39 ký tự.';
+      keyHint.style.color = "";
+      return false;
+    }
+    if (!KEY_RE.test(v)) {
+      keyHint.textContent = "❌ Sai định dạng (phải bắt đầu 'AIza', ~35-50 ký tự).";
+      keyHint.style.color = "#fca5a5";
+      return false;
+    }
+    keyHint.textContent = "✓ Định dạng hợp lệ.";
+    keyHint.style.color = "#6ee7b7";
+    return true;
+  }
+
+  apiKey.addEventListener("input", () => { validateKey(); apUpdate(); });
+  apiKey.addEventListener("change", () => {
+    if (validateKey()) {
+      sessionStorage.setItem("gemini_api_key", apiKey.value.trim());
+      btnForget.style.display = "inline-block";
+    }
+    apUpdate();
+  });
+  btnForget.addEventListener("click", () => {
+    sessionStorage.removeItem("gemini_api_key");
+    apiKey.value = "";
+    btnForget.style.display = "none";
+    validateKey();
+    apUpdate();
+  });
+  validateKey();
+
+  // ===== Upload =====
+  const apDrop = document.getElementById("apDrop");
+  const apFile = document.getElementById("apFile");
+  const apFileName = document.getElementById("apFileName");
+  const apRemove = document.getElementById("apRemove");
+  const apRun = document.getElementById("apRun");
+  const apStatus = document.getElementById("apStatus");
+  const apSummary = document.getElementById("apSummary");
+  const apDownload = document.getElementById("apDownload");
+  const apResultsWrap = document.getElementById("apResultsWrap");
+  const apResultsTbody = document.querySelector("#apResults tbody");
+  const apDoSearch = document.getElementById("apDoSearch");
+  const apMaxExtra = document.getElementById("apMaxExtra");
+
+  let apSelected = null;
+  function apUpdate() {
+    apFileName.textContent = apSelected ? apSelected.name : "";
+    apRemove.style.display = apSelected ? "inline-block" : "none";
+    apDrop.classList.toggle("has-files", !!apSelected);
+    apRun.disabled = !(apSelected && KEY_RE.test(apiKey.value.trim()));
+  }
+  apDrop.addEventListener("click", (e) => {
+    if (e.target.closest(".btn-remove")) return;
+    apFile.click();
+  });
+  apDrop.addEventListener("dragover", (e) => { e.preventDefault(); apDrop.classList.add("dragover"); });
+  apDrop.addEventListener("dragleave", () => apDrop.classList.remove("dragover"));
+  apDrop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    apDrop.classList.remove("dragover");
+    const f = e.dataTransfer.files[0];
+    if (f && f.name.toLowerCase().endsWith(".xlsx")) { apSelected = f; apUpdate(); }
+  });
+  apFile.addEventListener("change", () => {
+    if (apFile.files[0]) { apSelected = apFile.files[0]; apUpdate(); }
+    apFile.value = "";
+  });
+  apRemove.addEventListener("click", (e) => { e.stopPropagation(); apSelected = null; apUpdate(); });
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function shortUrl(u, n=50) {
+    if (!u) return "";
+    return u.length > n ? u.slice(0, n) + "…" : u;
+  }
+
+  apRun.addEventListener("click", async () => {
+    if (!apSelected || !KEY_RE.test(apiKey.value.trim())) return;
+    apRun.disabled = true;
+    apStatus.innerHTML = '<span class="spinner"></span>Đang research... mỗi sản phẩm mất 30-60 giây.';
+    apStatus.className = "status";
+    apSummary.style.display = "none";
+    apDownload.style.display = "none";
+    apResultsWrap.style.display = "none";
+    apResultsTbody.innerHTML = "";
+
+    const form = new FormData();
+    form.append("api_key", apiKey.value.trim());
+    form.append("file", apSelected);
+    form.append("do_search", apDoSearch.checked ? "true" : "false");
+    form.append("max_extra", String(parseInt(apMaxExtra.value || "2", 10)));
+
+    try {
+      const r = await fetch("/auto_post/run", { method: "POST", body: form });
+      const data = await r.json();
+      if (!r.ok) {
+        apStatus.textContent = "❌ " + (data.error || "Lỗi từ máy chủ");
+        apStatus.className = "status err";
+        return;
+      }
+      apSummary.style.display = "flex";
+      apSummary.innerHTML =
+        `<span class="pill total">Tổng: ${data.total}</span>` +
+        `<span class="pill ok">Thành công: ${data.success}</span>` +
+        `<span class="pill err">Lỗi: ${data.failed}</span>`;
+
+      if (data.download_url) {
+        apDownload.style.display = "block";
+        apDownload.innerHTML =
+          `<a href="${data.download_url}" download>⬇ Tải file Sapo_import_products.xlsx (${data.success} SP)</a>`;
+      }
+
+      apResultsWrap.style.display = "block";
+      data.items.forEach((it, idx) => {
+        const tr = document.createElement("tr");
+        const errCell = it.error ? `<div class="err-msg">${escapeHtml(it.error)}</div>` : "";
+        tr.innerHTML =
+          `<td>${idx + 1}</td>` +
+          `<td>${escapeHtml(it.name)}</td>` +
+          `<td><a href="${escapeHtml(it.source_url)}" target="_blank">${escapeHtml(shortUrl(it.source_url))}</a></td>` +
+          `<td><span class="badge-status ${it.status}">${it.status === "success" ? "Thành công" : "Lỗi"}</span>${errCell}</td>` +
+          `<td>${escapeHtml(it.title || "—")}</td>` +
+          `<td>${it.image_count || 0}</td>`;
+        apResultsTbody.appendChild(tr);
+      });
+
+      apStatus.textContent = `Hoàn tất: ${data.success}/${data.total} thành công.`;
+      apStatus.className = data.failed === 0 ? "status ok" : "status";
+    } catch (e) {
+      apStatus.textContent = "Lỗi: " + e.message;
+      apStatus.className = "status err";
+    } finally {
+      apRun.disabled = !(apSelected && KEY_RE.test(apiKey.value.trim()));
+    }
+  });
+</script>
+{% endblock %}

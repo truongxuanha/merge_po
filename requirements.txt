@@ -1,3 +1,21 @@
 openpyxl>=3.0.0
 xlrd>=2.0.0
 flask>=2.0.0
+
+# ---- Auto Post module ----
+# Web research
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=4.9
+readability-lxml>=0.8.1
+ddgs>=9.0
+
+# AI content
+google-genai>=2.0
+
+# Config & misc
+python-dotenv>=1.0
+Pillow>=10.0
+
+# Production WSGI server (dùng cho LAN/Server, không cần khi dev local)
+waitress>=3.0

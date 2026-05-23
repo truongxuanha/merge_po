@@ -25,3 +25,11 @@ Thumbs.db
 .vercel/
 
 .vercel
+
+# Secrets
+.env
+.env.local
+
+# Test/sample files
+_test_*.xlsx
+_sample_*.xlsx
